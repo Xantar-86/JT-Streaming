@@ -43,6 +43,11 @@ class JtLiveTvGuide extends ConsumerStatefulWidget {
 class _JtLiveTvGuideState extends ConsumerState<JtLiveTvGuide> {
   final ScrollController _verticalScrollController = ScrollController();
   final Set<ScrollController> _rowControllers = {};
+
+  /// Metrics of the time axis. A wider viewport at the end of the day clamps
+  /// the offset during layout (`correctPixels`) without notifying the scroll
+  /// controller, so the now line also listens to this (WP3.7).
+  final ValueNotifier<ScrollMetrics?> _timelineMetrics = ValueNotifier(null);
   bool _isSyncingScroll = false;
   Timer? _nowTimer;
   late final JtGuideController _guide = ref.read(jtGuideControllerProvider);
@@ -82,6 +87,7 @@ class _JtLiveTvGuideState extends ConsumerState<JtLiveTvGuide> {
     _guide.detach(widget.horizontalScrollController);
     if (_guide.revealChannel == _revealChannel) _guide.revealChannel = null;
     _verticalScrollController.dispose();
+    _timelineMetrics.dispose();
     _nowTimer?.cancel();
     super.dispose();
   }
@@ -175,15 +181,21 @@ class _JtLiveTvGuideState extends ConsumerState<JtLiveTvGuide> {
             children: [
               Column(
                 children: [
-                  TimelineHeader(
-                    horizontalScrollController: widget.horizontalScrollController,
-                    startDate: startDate,
-                    endDate: endDate,
-                    timeLabels: jtGuideTimeLabels(day),
-                    timelineWidth: timelineWidth,
-                    now: now,
-                    nowLeft: nowLeft,
-                    timeLineTopPadding: timeLineTopPadding,
+                  NotificationListener<ScrollMetricsNotification>(
+                    onNotification: (notification) {
+                      _timelineMetrics.value = notification.metrics;
+                      return false;
+                    },
+                    child: TimelineHeader(
+                      horizontalScrollController: widget.horizontalScrollController,
+                      startDate: startDate,
+                      endDate: endDate,
+                      timeLabels: jtGuideTimeLabels(day),
+                      timelineWidth: timelineWidth,
+                      now: now,
+                      nowLeft: nowLeft,
+                      timeLineTopPadding: timeLineTopPadding,
+                    ),
                   ),
                   Container(
                     height: 1,
@@ -217,11 +229,14 @@ class _JtLiveTvGuideState extends ConsumerState<JtLiveTvGuide> {
               ),
               if (showNow)
                 AnimatedBuilder(
-                  animation: widget.horizontalScrollController,
+                  animation: Listenable.merge([widget.horizontalScrollController, _timelineMetrics]),
                   builder: (context, child) {
                     final scrollOffset =
                         widget.horizontalScrollController.hasClients ? widget.horizontalScrollController.offset : 0.0;
                     final start = (GuideConstants.leftColumnWidth + nowLeft - scrollOffset);
+                    // Now scrolled out to the left: no line on the channel column edge (it would
+                    // read as a wrong time); to the right the Stack clips it.
+                    if (start < GuideConstants.leftColumnWidth) return const SizedBox.shrink();
                     final lineStart =
                         start.clamp(GuideConstants.leftColumnWidth, GuideConstants.leftColumnWidth + timelineWidth);
                     final bubbleStart = (start - 24)
