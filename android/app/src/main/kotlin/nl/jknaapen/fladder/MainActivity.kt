@@ -154,6 +154,8 @@ class MainActivity : AudioServiceFragmentActivity(), NativeVideoActivity {
     // JT-HOOK: external-intent
     // Opent een intent://-URI zoals een browser dat doet. Lukt dat niet, dan de app
     // gewoon starten (Android TV-launcher eerst), en anders de browser_fallback_url.
+    // Een URI zonder data (intent:#Intent;package=...;end, zoals VRT MAX) start
+    // meteen de app via de launcher van het pakket.
     private fun jtOpenIntentUri(uri: String): Boolean {
         val intent = try {
             Intent.parseUri(uri, Intent.URI_INTENT_SCHEME)
@@ -164,7 +166,7 @@ class MainActivity : AudioServiceFragmentActivity(), NativeVideoActivity {
         intent.selector = null
         intent.component = null
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (jtStart(intent)) return true
+        if (intent.data != null && jtStart(intent)) return true
 
         val pkg = intent.`package`
         if (pkg != null) {

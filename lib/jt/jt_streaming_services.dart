@@ -1,10 +1,11 @@
-// JT-Streaming: externe streamingdiensten (vtmGO, GOPlay) in de zijbalk.
+// JT-Streaming: externe streamingdiensten (vtmGO, GOPlay, VRT MAX) in de zijbalk.
 //
 // Ze staan tussen de Jellyfin-bibliotheken in de lijst "Libraries", direct na
 // [JtStreamingServices.insertAfterLibrary]. Bestaat die bibliotheek niet, dan
 // komen ze achteraan. Klikken opent de dienst:
 //  * Android (TV): de app via de intent-URI (MainActivity, kanaal [_channel]),
-//    met als terugval de app gewoon starten en daarna de Play Store.
+//    met als terugval de app gewoon starten en daarna de Play Store. VRT MAX
+//    heeft geen deep link en start altijd zo.
 //  * Windows en web: de website in de browser.
 // Ingehaakt in side_navigation_buttons.dart (JT-HOOK: sidebar-streaming).
 
@@ -60,7 +61,17 @@ class JtStreamingServices {
     webUrl: 'https://www.goplay.be',
   );
 
-  static const List<JtStreamingService> all = [vtmGo, goPlay];
+  /// Geen deep link: de intent zonder data start de app op pakketnaam.
+  static const vrtMax = JtStreamingService(
+    id: 'vrtmax',
+    name: 'VRT MAX',
+    logoAsset: 'assets/jt/vrtmax.png',
+    androidIntentUri: 'intent:#Intent;package=be.vrt.vrtnu;'
+        'S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dbe.vrt.vrtnu;end',
+    webUrl: 'https://www.vrt.be/vrtmax/',
+  );
+
+  static const List<JtStreamingService> all = [vtmGo, goPlay, vrtMax];
 
   static const _channel = MethodChannel('be.jt.streaming/intent');
 
