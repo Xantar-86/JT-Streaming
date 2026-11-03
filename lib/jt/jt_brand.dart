@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-/// Naam, logo's en bronvermelding van JT-Streaming.
+/// Naam, logo's en bronvermelding van NibeO Streaming (intern en in de code: JT-Streaming).
 ///
 /// Alles wat "Fladder" heette in de zichtbare interface loopt via deze klasse
 /// (zie de `// JT-HOOK: brand` regels in upstream-bestanden).
 abstract final class JtBrand {
   /// Weergavenaam: app, venster, browser, Jellyfin-`Client`-header.
-  static const String appName = 'JT-Streaming';
+  static const String appName = 'NibeO Streaming';
 
   /// Upstream waarop JT-Streaming gebaseerd is.
   static const String upstreamName = 'Fladder';
@@ -23,9 +23,9 @@ abstract final class JtBrand {
   static const String windowsNotificationGuid = 'bad96a7c-f294-4c35-bfd1-494af3b6633f';
 
   /// Tekst onder de versie in het licentiescherm.
-  static const String legalese = 'JT-Streaming, gebaseerd op Fladder © DonutWare, GPL-3.0';
+  static const String legalese = 'NibeO Streaming, gebaseerd op Fladder © DonutWare, GPL-3.0';
 
-  /// Logo's (© fam. Thoelen, niet onder GPL), kopieën uit `assets/jt/`.
+  /// Logo's (NibeO, niet onder GPL), gemaakt door `tool/jt/generate-icons.ps1` in `assets/jt/`.
   static const String iconAsset = 'assets/jt/icon.png';
 
   /// Het app-pictogram, gebruikt waar Fladder zijn eigen icoon toonde.

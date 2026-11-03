@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
 
+import 'package:fladder/jt/jt_theme.dart';
 import 'package:fladder/models/account_model.dart';
 import 'package:fladder/util/custom_cache_manager.dart';
 
@@ -15,15 +16,17 @@ const Map<ShortcutActivator, Intent> jtProfileArrowShortcuts = {
 };
 
 /// Vaste kleuren voor profielen zonder foto; de naam kiest er altijd dezelfde uit.
+/// NibeO-palet: cyaan, blauw en paars, elk in een heldere en een diepere tint (witte letter
+/// op de diepe tinten, donkere letter op de heldere, zie [jtAvatarTextColor]).
 const List<Color> _jtAvatarColors = [
-  Color(0xFFD88F48),
-  Color(0xFF4F8A8B),
-  Color(0xFF8E5BA8),
-  Color(0xFF3F7CC2),
-  Color(0xFFC0504D),
-  Color(0xFF5E9B4F),
-  Color(0xFFB5838D),
-  Color(0xFF6C6F93),
+  JtTheme.accent,
+  Color(0xFF1B7FA6),
+  JtTheme.accentMid,
+  Color(0xFF2F5FC4),
+  JtTheme.accentSecond,
+  Color(0xFF7438B8),
+  Color(0xFF8A7CFF),
+  Color(0xFF3E3A9E),
 ];
 
 Color jtAvatarColor(String name) {
@@ -32,6 +35,14 @@ Color jtAvatarColor(String name) {
     h = (h * 31 + c) & 0x7fffffff;
   }
   return _jtAvatarColors[h % _jtAvatarColors.length];
+}
+
+/// Beginletter op [background]: wit of [JtTheme.onAccent], wat het meeste contrast geeft.
+Color jtAvatarTextColor(Color background) {
+  final l = background.computeLuminance();
+  final onWhite = 1.05 / (l + 0.05);
+  final onDark = (l + 0.05) / (JtTheme.onAccent.computeLuminance() + 0.05);
+  return onWhite >= onDark ? Colors.white : JtTheme.onAccent;
 }
 
 String jtInitial(String name) {
@@ -47,15 +58,16 @@ class JtProfileAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = jtAvatarColor(account.name);
     final fallback = Container(
-      color: jtAvatarColor(account.name),
+      color: color,
       alignment: Alignment.center,
       child: Text(
         jtInitial(account.name),
         style: TextStyle(
           fontSize: size * 0.45,
           fontWeight: FontWeight.w600,
-          color: Colors.white,
+          color: jtAvatarTextColor(color),
         ),
       ),
     );
@@ -78,7 +90,8 @@ class JtProfileAvatar extends StatelessWidget {
 }
 
 /// Grote ronde tegel met naam eronder. Focus (D-pad/toetsenbord) en muisaanwijzer
-/// geven een dikke rand in de accentkleur en een lichte vergroting.
+/// geven een dikke rand en een lichte vergroting. Focusrand: het verloop [JtTheme.accentGradient]
+/// (of de accentkleur als de gebruiker zelf een themakleur koos).
 class JtProfileTile extends StatefulWidget {
   final Widget circle;
   final String label;
@@ -111,6 +124,7 @@ class _JtProfileTileState extends State<JtProfileTile> {
     final scheme = Theme.of(context).colorScheme;
     final active = focused || hovered;
     final ring = widget.size * 0.04 + 2;
+    final gradientRing = focused && scheme.primary == JtTheme.accent;
     return Semantics(
       button: true,
       label: widget.label,
@@ -136,17 +150,24 @@ class _JtProfileTileState extends State<JtProfileTile> {
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 150),
-                      padding: EdgeInsets.all(ring),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: focused ? scheme.primary : (hovered ? scheme.onSurface : Colors.transparent),
-                          width: ring,
+                    CustomPaint(
+                      foregroundPainter: gradientRing ? _JtGradientRingPainter(ring) : null,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 150),
+                        padding: EdgeInsets.all(ring),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: gradientRing
+                                ? Colors.transparent
+                                : focused
+                                    ? scheme.primary
+                                    : (hovered ? scheme.onSurface : Colors.transparent),
+                            width: ring,
+                          ),
                         ),
+                        child: SizedBox.square(dimension: widget.size - ring * 2, child: widget.circle),
                       ),
-                      child: SizedBox.square(dimension: widget.size - ring * 2, child: widget.circle),
                     ),
                     if (widget.badge != null)
                       Positioned(
@@ -178,6 +199,25 @@ class _JtProfileTileState extends State<JtProfileTile> {
       ),
     );
   }
+}
+
+/// Ronde rand van [width] in het verloop [JtTheme.accentGradient], op de plaats van de gewone rand.
+class _JtGradientRingPainter extends CustomPainter {
+  final double width;
+  const _JtGradientRingPainter(this.width);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..shader = JtTheme.accentGradient.createShader(rect);
+    canvas.drawCircle(rect.center, (size.shortestSide - width) / 2, paint);
+  }
+
+  @override
+  bool shouldRepaint(_JtGradientRingPainter oldDelegate) => oldDelegate.width != width;
 }
 
 /// Rand in de accentkleur rond elk element dat de focus krijgt (knoppen in dialogen e.d.).

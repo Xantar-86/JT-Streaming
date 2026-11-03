@@ -14,7 +14,7 @@
   6. flutter build windows --release --build-name <basis>-jt.<JtVersion of N> --build-number <N>.
      -JtVersion (bv. 5.2) zet alleen het versielabel; zonder -JtVersion is het label jt.<N>.
   7. Wizardafbeeldingen (build/jt-installer/) uit het JT-logo.
-  8. Inno Setup (tool/jt/windows_setup-jt.iss) -> dist/JT-Streaming-Windows-<versie>-Setup.exe + .sha256.
+  8. Inno Setup (tool/jt/windows_setup-jt.iss) -> dist/NibeO-Streaming-Windows-<versie>-Setup.exe + .sha256.
   Exitcode 0 bij succes, 1 bij elke fout.
 
   Flutter wordt gezocht in $env:JT_FLUTTER_ROOT, standaard C:\paperclip\tools\flutter-3.35.7\flutter.
@@ -82,7 +82,7 @@ function New-WizardImage([string]$logo, [string]$target, [int]$width, [int]$heig
         $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
         $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
         $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
-        $g.Clear([System.Drawing.Color]::FromArgb(0x1B, 0x1B, 0x1F))
+        $g.Clear([System.Drawing.Color]::FromArgb(0x03, 0x06, 0x0E))  # NibeO-achtergrond
         $size = [int]($width * 0.8)
         $g.DrawImage($src, [int](($width - $size) / 2), [int](($height - $size) / 2), $size, $size)
       } finally { $g.Dispose() }
@@ -150,7 +150,7 @@ try {
   Add-Type -AssemblyName System.Drawing
   $wizard = Join-Path $repo 'build\jt-installer'
   New-Item -ItemType Directory -Force $wizard | Out-Null
-  $logo = Join-Path $repo 'assets\jt\source\Favicon_JT-Streaming.png'
+  $logo = Join-Path $repo 'assets\jt\icon.png'  # NibeO-icoon zonder zwarte hoeken (generate-icons.ps1)
   foreach ($img in @(@(100, 164, 314), @(125, 192, 386), @(150, 246, 459))) {
     New-WizardImage $logo (Join-Path $wizard "jt-installer-$($img[0]).bmp") $img[1] $img[2]
   }
@@ -159,7 +159,7 @@ try {
   $dist = Join-Path $repo 'dist'
   New-Item -ItemType Directory -Force $dist | Out-Null
   Set-Content -Encoding ascii -LiteralPath (Join-Path $dist '.gitignore') -Value '*'
-  $setupBase = "JT-Streaming-Windows-$buildName-Setup"
+  $setupBase = "NibeO-Streaming-Windows-$buildName-Setup"
   $setup = Join-Path $dist "$setupBase.exe"
   if (Test-Path $setup) { Remove-Item -Force $setup }
   Invoke-Native $iscc @('/Q', "/DJT_VERSION=$buildName", "/DJT_OUTPUT_DIR=$dist", "/DJT_OUTPUT_NAME=$setupBase", (Join-Path $PSScriptRoot 'windows_setup-jt.iss'))

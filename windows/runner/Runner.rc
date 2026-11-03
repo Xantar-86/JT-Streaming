@@ -90,7 +90,7 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "JT-Streaming (fam. Thoelen)" "\0"
-            VALUE "FileDescription", "JT-Streaming" "\0"
+            VALUE "FileDescription", "NibeO Streaming" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "jt-streaming" "\0"
             VALUE "LegalCopyright", "Gebaseerd op Fladder (C) DonutWare, GPL-3.0" "\0"

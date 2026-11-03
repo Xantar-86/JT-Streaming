@@ -19,21 +19,58 @@ enum JtHomeRow {
 ///
 /// Bijna elke stijlwijziging is één regel hier, gevolgd door een rebuild
 /// (`pwsh tool/jt/build-web.ps1`). Zie CUSTOMIZING.md voor voorbeelden.
-/// Standaardwaarden zijn gelijk aan upstream Fladder, behalve [accent] en de tegelverhouding van kanalen.
+/// Standaardwaarden zijn gelijk aan upstream Fladder, behalve de NibeO-kleuren ([accent] e.v.)
+/// en de tegelverhouding van kanalen.
 abstract final class JtTheme {
   // ---------------------------------------------------------------- Kleuren
 
   /// Accentkleur (seed van het kleurenschema, knoppen, focus, accentlijn).
-  /// #D88F48 = amber uit Logo_JT-Streaming.png (gemiddelde van de heldere, verzadigde pixels).
-  static const Color accent = Color(0xFFD88F48);
+  /// #4FE0FF = cyaan van de NibeO-huisstijl (website en logo).
+  static const Color accent = Color(0xFF4FE0FF);
 
-  /// `true`: de instelling "systeemkleur" (geen eigen themakleur gekozen) gebruikt [accent]
-  /// in plaats van de accentkleur van het besturingssysteem.
-  static const bool overrideSystemAccent = true;
+  /// Middenkleur van de huisstijl (blauw): `secondary` in het donkere thema.
+  static const Color accentMid = Color(0xFF5AA8FF);
+
+  /// Tweede accent (paars): `tertiary` in het donkere thema en het einde van [accentGradient].
+  static const Color accentSecond = Color(0xFFB45CFF);
+
+  /// Verloop cyaan → blauw → paars zoals in het logo, voor randen en gloed (focusrand profieltegels).
+  static const LinearGradient accentGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [accent, accentMid, accentSecond],
+  );
+
+  /// Tekst en iconen op [accent], [accentMid] en [accentSecond] (knoppen): donker.
+  /// Contrast (WCAG): op cyaan 13,0:1, op blauw 8,2:1, op paars 5,7:1 (wit op cyaan: 1,6:1).
+  static const Color onAccent = Color(0xFF03060E);
 
   /// `true`: `primary` is exact [accent] in plaats van de door Material 3 afgeleide tint.
   /// Geldt alleen zolang de gebruiker geen eigen themakleur kiest.
   static const bool exactAccent = true;
+
+  /// `true`: ook het lichte thema krijgt exact [accent]. Standaard uit: cyaan op wit haalt maar
+  /// 1,6:1 contrast, dus het lichte thema houdt de donkerdere tint die Material 3 uit [accent] afleidt.
+  static const bool exactAccentInLight = false;
+
+  /// `true`: het donkere thema gebruikt de achtergrond, panelen en tekstkleuren hieronder
+  /// (NibeO-website) in plaats van de door Material 3 afgeleide grijstinten.
+  static const bool brandDarkSurfaces = true;
+
+  /// Achtergrond van het donkere thema (`surface`, scaffold).
+  static const Color darkBackground = Color(0xFF03060E);
+
+  /// Panelen (kaarten, zijbalk: `surfaceContainerLow`). Hogere lagen (dialogen, menu's) zijn
+  /// telkens 4 % [darkText] meer, zie [_brand].
+  static const Color darkPanel = Color(0xFF070B1A);
+
+  /// Tekst (`onSurface`) en zachte tekst (`onSurfaceVariant`) in het donkere thema.
+  static const Color darkText = Color(0xFFEDF2FA);
+  static const Color darkTextSoft = Color(0xFF9FB0C8);
+
+  /// `true`: de instelling "systeemkleur" (geen eigen themakleur gekozen) gebruikt [accent]
+  /// in plaats van de accentkleur van het besturingssysteem.
+  static const bool overrideSystemAccent = true;
 
   /// Kleurvariant van Material 3. `null` = de instelling van de gebruiker (upstream).
   static const DynamicSchemeVariant? schemeVariant = null;
@@ -101,7 +138,7 @@ abstract final class JtTheme {
   /// Achtergrondbeeld op de aanmeldpagina (server kiezen en inloggen). `false` = upstream.
   static const bool loginBackground = true;
 
-  /// Het beeld. Gemaakt door `tool/jt/generate-icons.ps1` uit `assets/jt/source/Logo_JT-Streaming.png`.
+  /// Het beeld. Gemaakt door `tool/jt/generate-icons.ps1` uit `assets/jt/source/NibeO_Streaming_achtergrond.png`.
   static const String loginBackgroundAsset = 'assets/jt/login_background.jpg';
 
   /// Dekking van het beeld boven de achtergrondkleur van het thema (0 = onzichtbaar, 1 = vol).
@@ -115,20 +152,51 @@ abstract final class JtTheme {
 
   // --------------------------------------------------------------- Intern
 
-  /// Basisschema van JT-Streaming (gebruikt als geen eigen themakleur gekozen is).
+  /// Basisschema van NibeO Streaming (gebruikt als geen eigen themakleur gekozen is).
   static ColorScheme defaultScheme(Brightness brightness) {
     final scheme = ColorScheme.fromSeed(seedColor: accent, brightness: brightness);
-    return exactAccent ? scheme.copyWith(primary: accent, onPrimary: _onAccent) : scheme;
+    return _usesExactAccent(brightness) ? _brand(scheme) : scheme;
   }
 
   /// Nabewerking van het volledige thema. [source] is het schema waarmee het thema gebouwd werd.
+  /// Upstream bouwt het schema opnieuw op uit `primary`; hier komen de huisstijlkleuren terug.
   static ThemeData apply(ThemeData theme, ColorScheme? source) {
-    if (!exactAccent || source?.primary != accent) return theme;
+    if (source == null || source.primary != accent || !_usesExactAccent(source.brightness)) return theme;
+    final scheme = _brand(theme.colorScheme);
+    final surfaces = scheme.brightness == Brightness.dark && brandDarkSurfaces;
     return theme.copyWith(
-      colorScheme: theme.colorScheme.copyWith(primary: accent, onPrimary: _onAccent),
+      colorScheme: scheme,
+      scaffoldBackgroundColor: surfaces ? darkBackground : null,
+      canvasColor: surfaces ? darkBackground : null,
     );
   }
 
-  static Color get _onAccent =>
-      ThemeData.estimateBrightnessForColor(accent) == Brightness.dark ? Colors.white : Colors.black;
+  static bool _usesExactAccent(Brightness brightness) =>
+      exactAccent && (brightness == Brightness.dark || exactAccentInLight);
+
+  /// Huisstijlkleuren in [scheme]: accent altijd, de rest alleen in het donkere thema.
+  static ColorScheme _brand(ColorScheme scheme) {
+    scheme = scheme.copyWith(primary: accent, onPrimary: onAccent);
+    if (scheme.brightness != Brightness.dark) return scheme;
+    scheme = scheme.copyWith(
+      secondary: accentMid,
+      onSecondary: onAccent,
+      tertiary: accentSecond,
+      onTertiary: onAccent,
+    );
+    if (!brandDarkSurfaces) return scheme;
+    Color layer(int step) => Color.alphaBlend(darkText.withValues(alpha: 0.04 * step), darkPanel);
+    return scheme.copyWith(
+      surface: darkBackground,
+      surfaceDim: darkBackground,
+      surfaceContainerLowest: darkBackground,
+      surfaceContainerLow: darkPanel,
+      surfaceContainer: layer(1),
+      surfaceContainerHigh: layer(2),
+      surfaceContainerHighest: layer(3),
+      surfaceBright: layer(4),
+      onSurface: darkText,
+      onSurfaceVariant: darkTextSoft,
+    );
+  }
 }

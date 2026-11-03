@@ -1,6 +1,8 @@
 # JT-Streaming aanpassen
 
 JT-Streaming is Fladder (DonutWare, GPL-3.0) met een dunne eigen laag erbovenop.
+Sinds WP3.6 (november 2026) heet de app voor de gebruiker **NibeO Streaming**, in de huisstijl van NibeO
+(zie *Huisstijl NibeO*); in de code, de bestandsnamen en de repo blijft de projectnaam JT-Streaming.
 Vuistregel: **een wijziging aan de interface raakt meestal één bestand: `lib/jt/jt_theme.dart`.**
 
 ## Waar staat wat
@@ -8,7 +10,7 @@ Vuistregel: **een wijziging aan de interface raakt meestal één bestand: `lib/j
 | Map/bestand | Inhoud |
 |---|---|
 | `lib/jt/` | Alle eigen code (thema, naam, startscherm, standaardinstellingen) |
-| `assets/jt/` | Logo's (© fam. Thoelen, niet onder GPL) |
+| `assets/jt/` | Logo's en iconen van NibeO (niet onder GPL); bronbeelden in `assets/jt/source/` |
 | `tool/jt/` | Bouw- en icoonscripts |
 | `third_party/media_kit/` | Gevendorde media_kit met JT-patch (web-HLS altijd via hls.js), zie `JT-PATCH.md` daar |
 
@@ -20,8 +22,14 @@ Alles hieronder is één regel in **`lib/jt/jt_theme.dart`**, gevolgd door één
 | Wil je ... | Pas aan in `lib/jt/jt_theme.dart` | Voorbeeld |
 |---|---|---|
 | de accentkleur (accentlijn, knoppen, focus) | `accent` | `static const Color accent = Color(0xFF2E7DFF);` |
+| de tweede kleuren (blauw, paars) | `accentMid`, `accentSecond` | `Color(0xFF5AA8FF)` |
+| het verloop (focusrand profieltegels) | `accentGradient` | kleuren of richting van de `LinearGradient` |
+| de tekstkleur op knoppen in de accentkleur | `onAccent` | `Color(0xFF03060E)` (donker) |
+| achtergrond, panelen en tekst van het donkere thema | `darkBackground`, `darkPanel`, `darkText`, `darkTextSoft` | `Color(0xFF03060E)` |
+| de Material-3-grijstinten terug in het donkere thema | `brandDarkSurfaces` | `false` |
 | dat de systeemkleur van Windows/Android wél gebruikt wordt | `overrideSystemAccent` | `false` |
 | de Material-3-afgeleide tint i.p.v. de exacte accentkleur | `exactAccent` | `false` |
+| ook in het lichte thema exact de accentkleur | `exactAccentInLight` | `true` (cyaan op wit is slecht leesbaar) |
 | een andere kleurvariant (vaster dan de gebruikersinstelling) | `schemeVariant` | `DynamicSchemeVariant.vibrant` |
 | een andere achtergrond achter zenderlogo's | `channelTileBackground` | `Color(0xFF1B1B1F)` |
 | rondere of hoekigere kaarten en knoppen | `radiusSmall`, `radiusDefault`, `radiusLarge` | `radiusSmall = 4` |
@@ -40,9 +48,52 @@ Opmerkingen:
   hangt ook af van de instelling *Startscherm > Volgende* in de app. De banner staat altijd bovenaan.
 - De bron van waarheid voor bibliotheken op het startscherm blijft de Jellyfin-gebruikersinstelling
   (volgorde, "Recent toegevoegd" uitsluiten). `homeLibrariesOnly/Hidden` is een extra filter in code.
-- Accentkleur `#D88F48`: bepaald uit `Logo_JT-Streaming.png` als gemiddelde van de heldere, verzadigde
-  pixels (helderheid > 0,7, verzadiging > 0,55; 99,8 % daarvan ligt in tint 20-40°, amber).
-- Een gebruiker die in *Instellingen > Thema* zelf een kleur kiest, ziet die kleur (upstream-gedrag).
+- De kleuren zijn die van de NibeO-website, zie *Huisstijl NibeO*.
+- Een gebruiker die in *Instellingen > Thema* zelf een kleur kiest, ziet die kleur (upstream-gedrag);
+  de huisstijlkleuren van het donkere thema gelden dan niet.
+
+### Huisstijl NibeO (WP3.6)
+
+Kleuren (NibeO-website), allemaal in `lib/jt/jt_theme.dart`:
+
+| Kleur | Waarde | Gebruik |
+|---|---|---|
+| cyaan | `#4FE0FF` (`accent`) | hoofdaccent: knoppen, focus, accentlijn (`primary`) |
+| blauw | `#5AA8FF` (`accentMid`) | midden van het verloop, `secondary` in het donkere thema |
+| paars | `#B45CFF` (`accentSecond`) | tweede accent, `tertiary` in het donkere thema, einde van het verloop |
+| achtergrond | `#03060E` (`darkBackground`) | `surface`, scaffold, ook achtergrond van het Android-icoon en de maskable web-iconen |
+| panelen | `#070B1A` (`darkPanel`) | `surfaceContainerLow`; hogere lagen telkens 4 % tekstkleur erbij |
+| tekst | `#EDF2FA` (`darkText`) | `onSurface` |
+| zachte tekst | `#9FB0C8` (`darkTextSoft`) | `onSurfaceVariant` |
+
+- Verloop cyaan → blauw → paars (`accentGradient`): focusrand van de profieltegels op "Wie kijkt er?".
+  Fladder zelf heeft geen gekleurde verlopen (alleen donkere schaduwen achter beelden); die blijven.
+- Profielen zonder foto krijgen een kleur uit het NibeO-palet (cyaan, blauw, paars en diepere tinten,
+  `lib/jt/profiles/jt_profile_widgets.dart`); de beginletter is wit of donker, wat het meeste contrast geeft.
+- Contrast (WCAG, `tests/wp3.6/contrast.ps1` in de projectmap): donkere tekst `#03060E` op cyaan **13,0:1**
+  (wit op cyaan zou 1,6:1 zijn), op blauw 8,2:1, op paars 5,7:1; tekst op achtergrond 18,0:1, zachte tekst
+  9,2:1, cyaan op achtergrond 13,0:1.
+- Het **donkere** thema is de standaard voor nieuwe installaties (`themeMode` in `jt_defaults.dart`; wie al
+  instellingen had, houdt zijn keuze). In het lichte thema blijft `primary` de donkerdere tint die Material 3
+  uit cyaan afleidt (`exactAccentInLight = false`), omdat cyaan op wit onleesbaar is.
+
+Naam: zichtbaar **NibeO Streaming** (`JtBrand.appName`, `@string/jt_app_name`, `web/index.html`,
+`web/manifest.json`, installer en snelkoppelingen, venstertitel, `FileDescription` in `Runner.rc`). Daardoor
+toont ook het Jellyfin-dashboard "NibeO Streaming" als client (`Client`-header); de pincode-opslag gebruikt
+een eigen vaste id (`jt-streaming`) en verandert niet.
+
+Bewust **niet** gewijzigd (updates moeten over de bestaande installatie heen):
+Android-`applicationId` `be.thoelen.jtstreaming` en de keystore; Windows-`AppId` `8185C3AD-…`, de
+installatiemap `%LOCALAPPDATA%\Programs\JT-Streaming`, de exe-naam `JT-Streaming.exe` en de datamap
+`%APPDATA%\JT-Streaming (fam. Thoelen)` (`CompanyName`/`ProductName` in `Runner.rc`); de AppUserModelID
+`be.thoelen.jtstreaming` voor meldingen; webpad `/fladder/`, container `fladder`, de tar
+`jt-streaming-web-<versie>.tar` (deploy) en het serveradres. De installer verwijdert bij een update de oude
+snelkoppelingen "JT-Streaming" en maakt "NibeO Streaming" aan (zelfde exe). Apk's en de installer heten
+voortaan `NibeO-Streaming-…`.
+
+Bron van de logo's: `NibeO_Streaming_icoon.png` (1254x1254) en `NibeO_Streaming_achtergrond.png` (1672x941),
+aangeleverd door de board op 3/11/2026, kopie in `assets/jt/source/` (SHA-256 in `tool/jt/generate-icons.ps1`).
+Alles daaruit maakt `pwsh tool/jt/generate-icons.ps1` (zie *Iconen en favicon*).
 
 ### Naam, logo en standaardinstellingen
 
@@ -67,9 +118,9 @@ achtergrondkleur van het thema. Alle waarden staan in **`lib/jt/jt_theme.dart`**
 | sterker dempen met een extra laag | `loginBackgroundOverlay` (0-1, kleur = themakleur) | `0.6` |
 | meer of minder vervaging | `loginBackgroundBlur` (0 = uit) | `6` |
 
-Een ander beeld met dezelfde optimalisatie (1600 px breed, JPEG kwaliteit 80, nu 183 697 bytes):
-vervang `assets/jt/source/Logo_JT-Streaming.png` (en de hash in `tool/jt/generate-icons.ps1`) en draai
-`pwsh tool/jt/generate-icons.ps1`; daarna één rebuild. Upstream-aanraking: één wrapper
+Het beeld is `NibeO_Streaming_achtergrond.png`. Een ander beeld met dezelfde optimalisatie (1600 px breed,
+JPEG kwaliteit 80, nu 214 534 bytes): `pwsh tool/jt/generate-icons.ps1 -SourceDir <map>` met de nieuwe
+bronbeelden, daarna de hash in het script aanpassen en opnieuw draaien; daarna één rebuild. Upstream-aanraking: één wrapper
 (`JtLoginBackground`, `// JT-HOOK: login-background`) rond de `body` van `lib/screens/login/login_screen.dart`.
 
 ### Iconen en favicon
@@ -78,13 +129,22 @@ Alles komt uit `pwsh tool/jt/generate-icons.ps1` (ook aangeroepen door `build-we
 
 | Bestand | Inhoud |
 |---|---|
-| `web/favicon.png` (32x32) | `Favicon_JT-Streaming.png` verkleind (HighQualityBicubic), geen monogram |
-| `web/favicon.ico`, `windows/runner/resources/app_icon.ico` | idem, PNG-lagen 16/32/48/64/256 px |
-| `web/icons/Icon-192/512` (+ maskable), apple-touch-icon | idem; overschrijft de uitvoer van icons_launcher, maskable zonder extra veilige zone |
+| `assets/jt/icon.png` (512x512) | in-app icoon (profielscherm, Over-scherm, titelbalk) |
+| `web/favicon.png` (32x32) | het icoon verkleind (HighQualityBicubic) |
+| `web/favicon.ico`, `windows/runner/resources/app_icon.ico` | idem, PNG-lagen 16/32/48/64/256 px, doorzichtige hoeken |
+| `web/icons/Icon-192/512`, apple-touch-icon | idem; overschrijft de uitvoer van icons_launcher |
+| `web/icons/Icon-maskable-192/512` | icoon op 80 % op `#03060E` (veilige zone van de W3C-spec: cirkel van 80 %) |
+| `android/app/src/production/res/` | zie *Wijzigingen aan upstream-bestanden voor Android* |
+| `assets/jt/login_background.jpg` | zie *Achtergrond van de aanmeldpagina* |
 
-Alle formaten komen in één stap uit hetzelfde bronbestand (`New-FullLogo` in `generate-icons.ps1`),
-zonder bijsnijden, marge of eigen ontwerp. Ander icoon: vervang het bronbestand + de hash in het script
-en draai het; verhoog daarna de cache-buster `?v=jtN` in `web/index.html` (nu `?v=jt5`, ook op de
+**Het icoon** is het afgeronde vierkant uit `NibeO_Streaming_icoon.png`. De zwarte hoeken daarbuiten worden
+doorzichtig: `New-IconMaster` knipt het vierkant uit met een vloeiende (anti-aliased) rand. De maat staat in
+`$iconFrame` (gemeten rand x 25-1220, y 36-1231, hoekradius ~278 px; gebruikt 2 px naar binnen, zodat er geen
+donkere rand meekomt; meting: `tests/wp3.6/measure-icon.ps1` in de projectmap). **Het brede logo** (TV-banner)
+is het blok "NibeO / STREAMING" uit `NibeO_Streaming_achtergrond.png`, 16:9 uitgeknipt (`$wideLogo`).
+Alle formaten komen in één stap uit die twee bronnen, zonder eigen ontwerp. Ander logo:
+`pwsh tool/jt/generate-icons.ps1 -SourceDir <map>`, pas de hashes (en zo nodig `$iconFrame`/`$wideLogo`) aan
+en draai het opnieuw; verhoog daarna de cache-buster `?v=jtN` in `web/index.html` (nu `?v=jt6`, ook op de
 apple-touch-link), anders tonen browsers nog het oude icoon.
 
 ### Opnemen (DVR) vanuit de tv-gids
@@ -258,7 +318,8 @@ pwsh tool/jt/build-windows.ps1 -Clean -BuildNumber 2
 
 - Zelfde Flutter-, lockfile- en icoonregels als de webbuild; versie = `0.11.1-jt.<BuildNumber>` (of `-jt.<JtVersion>` met `-JtVersion`).
 - Uitvoer: `build/windows/x64/runner/Release/JT-Streaming.exe` en in `dist/`:
-  `JT-Streaming-Windows-<versie>-Setup.exe` + `.sha256`. Exitcode ≠ 0 bij elke fout.
+  `NibeO-Streaming-Windows-<versie>-Setup.exe` + `.sha256` (tot jt.6.10: `JT-Streaming-Windows-…`).
+  Exitcode ≠ 0 bij elke fout.
 - **Bouw in een kort pad** (bv. `C:\src\jt-streaming`), niet in een diepe map of onder `%TEMP%`.
   Vergeet je dat, dan stopt MSBuild met `MSB3491 … exceeds the OS max path limit` (MAX_PATH, 260
   tekens) in `media_kit_libs_windows_video`; gezien bij een repo-pad van ~95 tekens. Daarna kan ook
@@ -275,8 +336,11 @@ pwsh tool/jt/build-windows.ps1 -Clean -BuildNumber 2
 - Installer: `tool/jt/windows_setup-jt.iss`, een kopie van upstream `windows/windows_setup.iss`
   (dat bestand blijft ongewijzigd). Eigen `AppId` (`8185C3AD-…`), dus hij staat naast een
   Fladder-installatie; installeert per gebruiker in `%LOCALAPPDATA%\Programs\JT-Streaming`,
-  bevat `LICENSE` (GPL-3.0), Nederlands + Engels. De wizardafbeeldingen maakt het script uit het
-  JT-logo in `build/jt-installer/`.
+  bevat `LICENSE` (GPL-3.0), Nederlands + Engels. Weergavenaam (wizard, Start-menu, *Apps en
+  onderdelen*) = `JtDisplayName` "NibeO Streaming"; exe en installatiemap = `JtName` "JT-Streaming"
+  (ongewijzigd, zodat de update over jt.6.10 en ouder gaat). `[InstallDelete]` haalt de oude
+  snelkoppelingen "JT-Streaming" weg. De wizardafbeeldingen maakt het script uit `assets/jt/icon.png`
+  op `#03060E` in `build/jt-installer/`.
 - Bij deïnstallatie wordt gevraagd of de app-data weg mag (`%APPDATA%\JT-Streaming (fam. Thoelen)`,
   naam volgt uit `CompanyName`/`ProductName` in `Runner.rc`); stil deïnstalleren laat de data staan.
 - De installer is **niet ondertekend**: Windows SmartScreen toont bij de eerste start
@@ -287,9 +351,9 @@ pwsh tool/jt/build-windows.ps1 -Clean -BuildNumber 2
 | Bestand | Wijziging |
 |---|---|
 | `windows/CMakeLists.txt` | `BINARY_NAME` → `JT-Streaming` (exe-naam) |
-| `windows/runner/main.cpp` | venstertitel bij start → `JT-Streaming` (daarna zet `window_title_provider` `JtBrand.appName`) |
-| `windows/runner/Runner.rc` | versie-resource: CompanyName, FileDescription, InternalName, LegalCopyright, OriginalFilename, ProductName |
-| `windows/runner/resources/app_icon.ico` | JT-icoon (gegenereerd door `generate-icons.ps1`) |
+| `windows/runner/main.cpp` | venstertitel bij start → `NibeO Streaming` (daarna zet `window_title_provider` `JtBrand.appName`) |
+| `windows/runner/Runner.rc` | versie-resource: CompanyName, FileDescription (`NibeO Streaming`), InternalName, LegalCopyright, OriginalFilename, ProductName (CompanyName/ProductName blijven `JT-Streaming…`: ze bepalen de datamap) |
+| `windows/runner/resources/app_icon.ico` | NibeO-icoon (gegenereerd door `generate-icons.ps1`) |
 | `lib/services/notification_service.dart` | `appUserModelId`/`guid` → `JtBrand.windowsAppUserModelId` (`be.thoelen.jtstreaming`) en `JtBrand.windowsNotificationGuid` (2 hooks) |
 | `windows/runner/flutter_window.cpp` | include + 1 regel `JtInstallAccessibilityGate(...)` na `SetChildContent` (`// JT: WP2.11`) |
 | `windows/runner/CMakeLists.txt` | bron `jt_accessibility_gate.cpp` + `comctl32.lib` (`# JT: WP2.11`) |
@@ -339,8 +403,9 @@ pwsh tool/jt/build-android.ps1 -Clean -JtVersion 5.1 -OutDir C:\paperclip\forge\
 - Zelfde Flutter-, lockfile- en icoonregels als de webbuild. Versie = `0.11.1-jt.<JtVersion>`,
   build-number = 1000 × jt-nummer + subnummer (`jt.5.1` = 5001, `jt.6.6` = 6006; of `-VersionCode N`).
 - **Eén apk per ABI** (sinds jt.6.6; `--split-per-abi --target-platform android-arm,android-arm64`):
-  `JT-Streaming-AndroidTV-<versie>-armeabi-v7a.apk` (Xiaomi Mi Box S: Android 9, 32-bit userland) en
-  `JT-Streaming-AndroidTV-<versie>-arm64-v8a.apk` (Google TV Streamer en andere 64-bit toestellen).
+  `NibeO-Streaming-AndroidTV-<versie>-armeabi-v7a.apk` (Xiaomi Mi Box S: Android 9, 32-bit userland) en
+  `NibeO-Streaming-AndroidTV-<versie>-arm64-v8a.apk` (Google TV Streamer en andere 64-bit toestellen;
+  tot jt.6.10 `JT-Streaming-AndroidTV-…`, zelfde package en sleutel).
   Welke een toestel nodig heeft: `adb shell getprop ro.product.cpu.abilist` (eerste waarde). Een arm64-apk
   op een 32-bit box geeft "App niet geïnstalleerd". x86_64 (alleen de emulator) zit er niet meer bij.
   **versionCode = 10 × build-number + 1 (armeabi-v7a) of + 2 (arm64-v8a)** (`jt.6.6` = 60061 / 60062),
@@ -386,10 +451,10 @@ Alleen de **production**-flavor wordt gebrand; `development` (`nl.jknaapen.fladd
 |---|---|
 | `android/app/build.gradle` | production-flavor: `applicationId = "be.thoelen.jtstreaming"` (`// JT-HOOK: android-id`) |
 | `android/app/src/main/AndroidManifest.xml` | `android:label="@string/jt_app_name"` (was `Fladder`) |
-| `android/app/src/main/res/values/jt_strings.xml` | nieuw: `jt_app_name` = `JT-Streaming` |
-| `android/app/src/production/res/mipmap-*/ic_launcher*.png` | JT-icoon: legacy 48 dp, adaptive voorgrond 108 dp (favicon op 72 dp), monochroom (helderheid → dekking) |
-| `android/app/src/production/res/drawable-{nodpi,xhdpi,xxhdpi,xxxhdpi}/app_banner.png` | nieuw: TV-banner 320x180 / 480x270 / 640x360 uit `Logo_JT-Streaming.png` (contain, zwarte achtergrond) |
-| `android/app/src/production/res/values/colors.xml` | `ic_launcher_background` = `#FF000000` |
+| `android/app/src/main/res/values/jt_strings.xml` | nieuw: `jt_app_name` = `NibeO Streaming` |
+| `android/app/src/production/res/mipmap-*/ic_launcher*.png` | NibeO-icoon met doorzichtige hoeken: legacy 48 dp, adaptive voorgrond 108 dp (icoon op 72 dp, zodat "NibeO" en "STREAMING" ook in een rond masker heel blijven), monochroom (helderheid → dekking) |
+| `android/app/src/production/res/drawable-{nodpi,xhdpi,xxhdpi,xxxhdpi}/app_banner.png` | nieuw: TV-banner 320x180 / 480x270 / 640x360: het blok "NibeO / STREAMING" uit `NibeO_Streaming_achtergrond.png` (16:9, paginavullend) |
+| `android/app/src/production/res/values/colors.xml` | `ic_launcher_background` = `#FF03060E` (NibeO-achtergrond) |
 
 Alle beelden en `colors.xml` maakt `tool/jt/generate-icons.ps1` (stap 5); bij een conflict:
 `git checkout --ours <bestand>` en het script opnieuw draaien.

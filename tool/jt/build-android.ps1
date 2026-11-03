@@ -14,11 +14,11 @@
      --split-per-abi --target-platform android-arm,android-arm64 (zonder de laatste twee met -Universal).
   6. Controle per apk, faalt bij elke afwijking:
      - apksigner: certificaat-SHA-256 = dat van de release-keystore (nooit de debug-sleutel);
-     - aapt2 badging: package be.thoelen.jtstreaming, label JT-Streaming, versionName, versionCode,
+     - aapt2 badging: package be.thoelen.jtstreaming, label NibeO Streaming, versionName, versionCode,
        leanback-launcher, banner, icoon, native code precies die ABI (universeel: minstens
        armeabi-v7a en arm64-v8a), niet debuggable.
-  7. Kopie naar <OutDir>/JT-Streaming-AndroidTV-<versie>-<abi>.apk + .sha256
-     (universeel: JT-Streaming-AndroidTV-<versie>.apk).
+  7. Kopie naar <OutDir>/NibeO-Streaming-AndroidTV-<versie>-<abi>.apk + .sha256
+     (universeel: NibeO-Streaming-AndroidTV-<versie>.apk).
   Exitcode 0 bij succes, 1 bij elke fout.
 
   build-number = 1000 x jt-nummer + subnummer (jt.5.1 = 5001, jt.6 = 6000), tenzij -VersionCode.
@@ -61,7 +61,7 @@ if (-not $env:ANDROID_HOME) { $env:ANDROID_HOME = 'C:\paperclip\tools\android-sd
 if (-not $OutDir) { $OutDir = Join-Path $repo 'dist' }
 
 $expectedPackage = 'be.thoelen.jtstreaming'
-$expectedLabel = 'JT-Streaming'
+$expectedLabel = 'NibeO Streaming'
 $requiredAbis = @('armeabi-v7a', 'arm64-v8a')
 $appDir = Join-Path $repo 'android\app'
 $keyProps = Join-Path $appDir 'key.properties'
@@ -197,10 +197,10 @@ try {
   $outputs = Join-Path $repo 'build\app\outputs\flutter-apk'
   # Per apk: bronbestand, naam in OutDir, verwachte ABI's en versionCode (zie abi-version-code in build.gradle).
   $apks = if ($Universal) {
-    , @{ File = 'app-production-release.apk'; Name = "JT-Streaming-AndroidTV-$buildName.apk"; Abis = $requiredAbis; Code = $VersionCode }
+    , @{ File = 'app-production-release.apk'; Name = "NibeO-Streaming-AndroidTV-$buildName.apk"; Abis = $requiredAbis; Code = $VersionCode }
   } else {
-    @{ File = 'app-armeabi-v7a-production-release.apk'; Name = "JT-Streaming-AndroidTV-$buildName-armeabi-v7a.apk"; Abis = @('armeabi-v7a'); Code = 10 * $VersionCode + 1 }
-    @{ File = 'app-arm64-v8a-production-release.apk'; Name = "JT-Streaming-AndroidTV-$buildName-arm64-v8a.apk"; Abis = @('arm64-v8a'); Code = 10 * $VersionCode + 2 }
+    @{ File = 'app-armeabi-v7a-production-release.apk'; Name = "NibeO-Streaming-AndroidTV-$buildName-armeabi-v7a.apk"; Abis = @('armeabi-v7a'); Code = 10 * $VersionCode + 1 }
+    @{ File = 'app-arm64-v8a-production-release.apk'; Name = "NibeO-Streaming-AndroidTV-$buildName-arm64-v8a.apk"; Abis = @('arm64-v8a'); Code = 10 * $VersionCode + 2 }
   }
 
   New-Item -ItemType Directory -Force $OutDir | Out-Null

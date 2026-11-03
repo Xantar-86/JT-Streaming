@@ -1,11 +1,11 @@
 <!-- JT-STREAMING: begin -->
-> ## JT-Streaming
+> ## NibeO Streaming (JT-Streaming)
 >
-> **JT-Streaming** is de Jellyfin-client van de familie Thoelen. Het is **gebaseerd op [Fladder](https://github.com/DonutWare/Fladder) van DonutWare** en valt, net als Fladder, onder de **GPL-3.0** (zie [`LICENSE`](LICENSE)). Alle eigen aanpassingen staan als commits bovenop upstream-tag `v0.11.1`; de broncode van deze fork staat op <https://github.com/Xantar-86/JT-Streaming>.
+> **NibeO Streaming** (projectnaam JT-Streaming) is de Jellyfin-client van de familie Thoelen, in de huisstijl van NibeO. Het is **gebaseerd op [Fladder](https://github.com/DonutWare/Fladder) van DonutWare** en valt, net als Fladder, onder de **GPL-3.0** (zie [`LICENSE`](LICENSE)). Alle eigen aanpassingen staan als commits bovenop upstream-tag `v0.11.1`; de broncode van deze fork staat op <https://github.com/Xantar-86/JT-Streaming>.
 >
 > - Aanpassen van de interface: zie [`CUSTOMIZING.md`](CUSTOMIZING.md).
 > - Bouwen van de webversie: `pwsh tool/jt/build-web.ps1 -Clean` (zie `CUSTOMIZING.md`).
-> - **Logo-noot:** de JT-Streaming-logo's en -pictogrammen (`assets/jt/`, de gegenereerde app-iconen) zijn © fam. Thoelen en vallen **niet** onder de GPL. De naam en het logo "Fladder" horen bij DonutWare; JT-Streaming wordt niet onder de naam Fladder verspreid.
+> - **Logo-noot:** de NibeO-logo's en -pictogrammen (`assets/jt/`, de gegenereerde app-iconen) horen bij NibeO en vallen **niet** onder de GPL. De naam en het logo "Fladder" horen bij DonutWare; NibeO Streaming wordt niet onder de naam Fladder verspreid.
 >
 > Hieronder volgt de oorspronkelijke README van Fladder.
 <!-- JT-STREAMING: einde -->

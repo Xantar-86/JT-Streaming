@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fladder/models/settings/client_settings_model.dart';
@@ -7,6 +9,8 @@ import 'package:fladder/util/fladder_config.dart';
 /// instellingen). Wie al instellingen bewaard heeft, behoudt die.
 abstract final class JtDefaults {
   static ClientSettingsModel clientSettings(ClientSettingsModel upstream) => upstream.copyWith(
+        // Donker thema met de NibeO-kleuren (upstream: systeem; Android TV was al donker).
+        themeMode: ThemeMode.dark,
         // Bibliotheeklogo's in de zijbalk (upstream: uit).
         usePosterForLibrary: true,
         // Geen update-melding: die verwijst naar de Fladder-releases van DonutWare (upstream: aan).

@@ -177,7 +177,7 @@ try {
   # 7. Licentie en buildinfo in de webapp
   Copy-Item -Force 'LICENSE' (Join-Path $web 'LICENSE.txt')
   $buildInfo = [ordered]@{
-    name           = 'JT-Streaming'
+    name           = 'NibeO Streaming'
     version        = $buildName
     buildNumber    = $BuildNumber
     buildId        = $buildId

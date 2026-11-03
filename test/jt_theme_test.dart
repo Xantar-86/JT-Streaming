@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:fladder/jt/jt_home.dart';
 import 'package:fladder/jt/jt_theme.dart';
+import 'package:fladder/jt/profiles/jt_profile_widgets.dart';
 import 'package:fladder/models/item_base_model.dart';
 import 'package:fladder/theme.dart';
 
@@ -46,6 +47,69 @@ void main() {
 
     test('radius comes from JtTheme', () {
       expect(FladderTheme.smallShape.borderRadius, BorderRadius.circular(JtTheme.radiusSmall));
+    });
+  });
+
+  group('NibeO-huisstijl', () {
+    test('accent is NibeO cyan with dark text on it', () {
+      expect(JtTheme.accent, const Color(0xFF4FE0FF));
+      expect(JtTheme.onAccent, const Color(0xFF03060E));
+      // WCAG: (L1 + 0.05) / (L2 + 0.05) >= 4.5 voor gewone tekst op knoppen.
+      double ratio(Color a, Color b) {
+        final la = a.computeLuminance(), lb = b.computeLuminance();
+        return (la > lb ? la + 0.05 : lb + 0.05) / (la > lb ? lb + 0.05 : la + 0.05);
+      }
+
+      expect(ratio(JtTheme.onAccent, JtTheme.accent), greaterThan(12.9));
+      expect(ratio(JtTheme.onAccent, JtTheme.accentMid), greaterThan(4.5));
+      expect(ratio(JtTheme.onAccent, JtTheme.accentSecond), greaterThan(4.5));
+    });
+
+    test('dark theme uses the NibeO colours after the upstream scheme rebuild', () {
+      final source = FladderTheme.defaultScheme(Brightness.dark);
+      final theme = FladderTheme.theme(source, DynamicSchemeVariant.tonalSpot);
+      final s = theme.colorScheme;
+      expect(s.primary, JtTheme.accent);
+      expect(s.onPrimary, JtTheme.onAccent);
+      expect(s.secondary, JtTheme.accentMid);
+      expect(s.tertiary, JtTheme.accentSecond);
+      if (JtTheme.brandDarkSurfaces) {
+        expect(s.surface, JtTheme.darkBackground);
+        expect(s.surfaceContainerLow, JtTheme.darkPanel);
+        expect(s.onSurface, JtTheme.darkText);
+        expect(s.onSurfaceVariant, JtTheme.darkTextSoft);
+        expect(theme.scaffoldBackgroundColor, JtTheme.darkBackground);
+        expect(s.surfaceContainerHighest.computeLuminance(), greaterThan(s.surfaceContainerLow.computeLuminance()));
+      }
+    });
+
+    test('light theme keeps the readable Material 3 tint unless exactAccentInLight', () {
+      final theme = FladderTheme.theme(FladderTheme.defaultScheme(Brightness.light), DynamicSchemeVariant.tonalSpot);
+      if (JtTheme.exactAccentInLight) {
+        expect(theme.colorScheme.primary, JtTheme.accent);
+      } else {
+        expect(theme.colorScheme.primary, isNot(JtTheme.accent));
+        expect(theme.colorScheme.surface, isNot(JtTheme.darkBackground));
+      }
+    });
+
+    test('a colour chosen by the user is left alone', () {
+      final own = ColorScheme.fromSeed(seedColor: const Color(0xFF2E7DFF), brightness: Brightness.dark);
+      final theme = FladderTheme.theme(own, DynamicSchemeVariant.tonalSpot);
+      expect(theme.colorScheme.primary, isNot(JtTheme.accent));
+      expect(theme.colorScheme.surface, isNot(JtTheme.darkBackground));
+    });
+
+    test('profile initials stay readable on every palette colour', () {
+      for (final name in ['Jochen', 'Lotte', 'Mila', 'Oma Rita', 'Ibe', 'Linds', 'Nio', 'A', 'B', 'C', 'D', 'E']) {
+        final bg = jtAvatarColor(name);
+        final fg = jtAvatarTextColor(bg);
+        final lb = bg.computeLuminance(), lf = fg.computeLuminance();
+        final ratio = (lb > lf ? lb + 0.05 : lf + 0.05) / (lb > lf ? lf + 0.05 : lb + 0.05);
+        // Grote letter (45 % van de tegel): WCAG-drempel voor grote tekst is 3:1.
+        expect(ratio, greaterThan(4.4), reason: '$name: $bg / $fg');
+      }
+      expect(jtAvatarTextColor(JtTheme.accent), JtTheme.onAccent);
     });
   });
 }
