@@ -28,6 +28,11 @@
         android:enableOnBackInvokedCallback="true"
         android:largeHeap="true">
 
+        <!-- JT-HOOK: impeller-off (WP3.9).Impeller (GLES) crasht op PowerVR (TCL 55P7L), dus Skia. -->
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableImpeller"
+            android:value="false" />
+
         <meta-data
             android:name="com.ryanheise.audioservice.notification_icon"
             android:resource="@drawable/ic_notification" />
