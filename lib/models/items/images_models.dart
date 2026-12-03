@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:fladder/jellyfin/jellyfin_open_api.enums.swagger.dart' as enums;
 import 'package:fladder/jellyfin/jellyfin_open_api.swagger.dart' as dto;
+import 'package:fladder/jt/memory/jt_image_request.dart';
 import 'package:fladder/providers/image_provider.dart';
 import 'package:fladder/util/custom_cache_manager.dart';
 
@@ -48,6 +49,14 @@ class ImagesData {
     final itemid = item.id;
     if (itemid == null) return null;
     final imageProvider = ref.read(imageUtilityProvider);
+    // JT-HOOK: wp3.10-geheugen (Android TV vraagt kleinere beelden, zie lib/jt/memory)
+    final jtSizes = jtImageRequestSizes(ref, backDrop: backDrop, thumb: thumb, primary: primary);
+    final jtPrimaryTag = getOriginalSize ? '' : JtImageRequestSizes.keyTag(primary, jtSizes.primary);
+    final jtThumbTag = getOriginalSize ? '' : JtImageRequestSizes.keyTag(thumb, jtSizes.thumb);
+    final jtBackDropTag = getOriginalSize ? '' : JtImageRequestSizes.keyTag(backDrop, jtSizes.backDrop);
+    primary = jtSizes.primary;
+    thumb = jtSizes.thumb;
+    backDrop = jtSizes.backDrop;
 
     final newImgesData = ImagesData(
       primary: item.imageTags?['Primary'] != null
@@ -63,7 +72,7 @@ class ImagesData {
                       maxHeight: primary.height.toInt(),
                       maxWidth: primary.width.toInt(),
                     ),
-              key: "${itemid}_primary_${item.imageTags?['Primary']}",
+              key: "${itemid}_primary_${item.imageTags?['Primary']}$jtPrimaryTag",
               hash: item.imageBlurHashes?.primary?[item.imageTags?['Primary']] ?? "",
             )
           : null,
@@ -80,7 +89,7 @@ class ImagesData {
                       maxHeight: thumb.height.toInt(),
                       maxWidth: thumb.width.toInt(),
                     ),
-              key: "${itemid}_thumb_${item.imageTags?['Thumb']}",
+              key: "${itemid}_thumb_${item.imageTags?['Thumb']}$jtThumbTag",
               hash: item.imageBlurHashes?.thumb?[item.imageTags?['Thumb']] ?? "",
             )
           : null,
@@ -115,7 +124,7 @@ class ImagesData {
                         maxHeight: backDrop.height.toInt(),
                         maxWidth: backDrop.width.toInt(),
                       ),
-                key: "${itemid}_backdrop_${index}_$backdrop",
+                key: "${itemid}_backdrop_${index}_$backdrop$jtBackDropTag",
                 hash: item.imageBlurHashes?.backdrop?[backdrop] ?? "",
               );
               return image;
@@ -138,6 +147,14 @@ class ImagesData {
     if (item.seriesId == null && item.parentId == null) return null;
 
     final imageProvider = ref.read(imageUtilityProvider);
+    // JT-HOOK: wp3.10-geheugen (Android TV vraagt kleinere beelden, zie lib/jt/memory)
+    final jtSizes = jtImageRequestSizes(ref, backDrop: backDrop, thumb: thumb, primary: primary);
+    final jtPrimaryTag = JtImageRequestSizes.keyTag(primary, jtSizes.primary);
+    final jtThumbTag = JtImageRequestSizes.keyTag(thumb, jtSizes.thumb);
+    final jtBackDropTag = JtImageRequestSizes.keyTag(backDrop, jtSizes.backDrop);
+    primary = jtSizes.primary;
+    thumb = jtSizes.thumb;
+    backDrop = jtSizes.backDrop;
 
     final newImgesData = ImagesData(
       primary: (item.seriesPrimaryImageTag != null)
@@ -148,7 +165,7 @@ class ImagesData {
                 maxHeight: primary.height.toInt(),
                 maxWidth: primary.width.toInt(),
               ),
-              key: "${item.seriesId}_primary_${item.seriesPrimaryImageTag ?? ""}",
+              key: "${item.seriesId}_primary_${item.seriesPrimaryImageTag ?? ""}$jtPrimaryTag",
               hash: item.imageBlurHashes?.primary?[item.seriesPrimaryImageTag] ?? "")
           : null,
       thumb: ((item.seriesThumbImageTag ?? item.parentThumbImageTag) != null)
@@ -160,7 +177,7 @@ class ImagesData {
                 maxWidth: thumb.width.toInt(),
               ),
               key:
-                  "${item.parentThumbItemId ?? item.seriesId ?? item.parentId}_thumb_${item.seriesThumbImageTag ?? item.parentThumbImageTag ?? ""}",
+                  "${item.parentThumbItemId ?? item.seriesId ?? item.parentId}_thumb_${item.seriesThumbImageTag ?? item.parentThumbImageTag ?? ""}$jtThumbTag",
               hash: item.imageBlurHashes?.thumb?[item.seriesThumbImageTag ?? item.parentThumbImageTag] ?? "",
             )
           : null,
@@ -186,7 +203,7 @@ class ImagesData {
                   maxHeight: backDrop.height.toInt(),
                   maxWidth: backDrop.width.toInt(),
                 ),
-                key: "${itemId}_backdrop_${index}_$backdrop",
+                key: "${itemId}_backdrop_${index}_$backdrop$jtBackDropTag",
                 hash: item.imageBlurHashes?.backdrop?[backdrop] ?? "",
               );
               return image;

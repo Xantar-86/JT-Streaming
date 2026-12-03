@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:fladder/bootstrap/app_bootstrap.dart';
 import 'package:fladder/bootstrap/platform/platform_app_wrapper.dart';
+import 'package:fladder/jt/memory/jt_memory_budget.dart';
 import 'package:fladder/jt/web/jt_update_check.dart';
 import 'package:fladder/l10n/generated/app_localizations.dart';
 import 'package:fladder/localization_delegates.dart';
@@ -26,6 +27,7 @@ import 'package:fladder/widgets/shared/adaptive_color.dart';
 
 void main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
+  await jtApplyMemoryBudget(); // JT-HOOK: wp3.10-geheugen (alleen Android)
 
   final bootstrap = await bootstrapApplication(args);
 

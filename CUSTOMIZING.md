@@ -279,6 +279,14 @@ die als HLS. Media3 `AviExtractor` leest alleen het eerste `movi`-deel en kent d
 Windows en web veranderen niet. Een download blijft het originele bestand: `lib/providers/sync_provider.dart`
 gebruikt daarvoor `jtDownloadProfile`, zonder die uitsluiting.
 
+**Geheugen op Android TV (WP3.10, jt.6.14).** `lib/jt/memory/`. `// JT-HOOK: wp3.10-geheugen` in
+`lib/main.dart` (1) en `lib/models/items/images_models.dart` (2), plus het kanaal `be.jt.streaming/memory` in
+`MainActivity.kt`. Bij de start leest de app `ActivityManager.MemoryInfo.totalMem` en `isLowRamDevice()`; bij
+2,25 GiB of minder gaan de Flutter-beeldcache naar 48 MiB / 200 beelden en de Skia-resourcecache naar 48 MiB
+(`Skia.setResourceCacheMaxBytes`). In leanBack vraagt de app backdrops en thumbs op hoogstens 1280x720 en
+posters op hoogstens 600x600 (`fill`), met een eigen cachesleutel (`_jt1280x720`); dat geldt voor elk
+Android TV-toestel, ook met meer RAM. Web en Windows veranderen niet. Logcat toont één regel `JT-geheugen: ...` met de gekozen klasse.
+
 ### Hooks in upstream-bestanden
 
 Elke plek waar een upstream-bestand naar `lib/jt/` verwijst, is gemarkeerd met `// JT-HOOK: <naam>`.
@@ -520,7 +528,7 @@ Per conflict:
 Daarna:
 
 ```powershell
-git grep -c "JT-HOOK" -- lib ":!lib/jt"   # verwacht: 79 regels in 38 bestanden (stand jt.6.9: profiles uitgebreid, + live-keepalive, + native-no-avi)
+git grep -c "JT-HOOK" -- lib ":!lib/jt"   # verwacht: 82 regels in 39 bestanden (stand jt.6.14: + wp3.10-geheugen)
 git grep -c "JT-PATCH" -- third_party ":!*.md"   # verwacht: 9 regels in 2 bestanden (stand jt.3)
 flutter analyze
 flutter test

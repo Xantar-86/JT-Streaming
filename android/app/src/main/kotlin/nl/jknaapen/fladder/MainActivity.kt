@@ -11,6 +11,7 @@ import VideoPlayerApi
 import VideoPlayerControlsCallback
 import VideoPlayerListenerCallback
 import android.annotation.SuppressLint
+import android.app.ActivityManager
 import android.content.Intent
 import android.os.Build
 import android.os.PowerManager
@@ -90,6 +91,25 @@ class MainActivity : AudioServiceFragmentActivity(), NativeVideoActivity {
                 if (call.method == "openIntentUri") {
                     val uri = call.argument<String>("uri")
                     result.success(uri != null && jtOpenIntentUri(uri))
+                } else {
+                    result.notImplemented()
+                }
+            }
+
+        // JT-HOOK: wp3.10-geheugen (RAM van het toestel, zie lib/jt/memory/jt_memory_budget.dart)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, JT_MEMORY_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                if (call.method == "memoryInfo") {
+                    val am = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+                    val info = ActivityManager.MemoryInfo()
+                    am.getMemoryInfo(info)
+                    result.success(
+                        mapOf(
+                            "totalMem" to info.totalMem,
+                            "lowRamDevice" to am.isLowRamDevice,
+                            "memoryClass" to am.memoryClass,
+                        )
+                    )
                 } else {
                     result.notImplemented()
                 }
@@ -196,6 +216,7 @@ class MainActivity : AudioServiceFragmentActivity(), NativeVideoActivity {
 
     companion object {
         private const val JT_INTENT_CHANNEL = "be.jt.streaming/intent"
+        private const val JT_MEMORY_CHANNEL = "be.jt.streaming/memory"
         private const val JT_TAG = "JtIntent"
     }
 }
