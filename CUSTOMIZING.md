@@ -287,6 +287,14 @@ gebruikt daarvoor `jtDownloadProfile`, zonder die uitsluiting.
 posters op hoogstens 600x600 (`fill`), met een eigen cachesleutel (`_jt1280x720`); dat geldt voor elk
 Android TV-toestel, ook met meer RAM. Web en Windows veranderen niet. Logcat toont één regel `JT-geheugen: ...` met de gekozen klasse.
 
+**Offscreen-texturen op Android TV (WP3.11, jt.6.15).** `lib/jt/memory/jt_render_budget.dart`.
+`// JT-HOOK: wp3.11-detail` in `lib/widgets/media_query_scaler.dart` (1) en `lib/theme.dart` (1).
+`MediaQueryScaler` (alleen leanBack) geeft de kinderen `devicePixelRatio / 1,3` in plaats van `* 1,3`, zodat
+logische grootte x verhouding weer de schermgrootte is; anders maakte de zoom-paginaovergang momentopnames van
+3245x1826 px (driver: 4096x2048 met mipmaps) op een scherm van 1920x1080. In geheugenklasse `low` (WP3.10)
+gebruikt het thema `ZoomPageTransitionsBuilder(allowSnapshotting: false)`: dezelfde overgang, zonder
+momentopname van de pagina's. Web en Windows veranderen niet (geen scaler, geen klasse).
+
 ### Hooks in upstream-bestanden
 
 Elke plek waar een upstream-bestand naar `lib/jt/` verwijst, is gemarkeerd met `// JT-HOOK: <naam>`.
@@ -528,7 +536,7 @@ Per conflict:
 Daarna:
 
 ```powershell
-git grep -c "JT-HOOK" -- lib ":!lib/jt"   # verwacht: 82 regels in 39 bestanden (stand jt.6.14: + wp3.10-geheugen)
+git grep -c "JT-HOOK" -- lib ":!lib/jt"   # verwacht: 84 regels in 40 bestanden (stand jt.6.15: + wp3.11-detail)
 git grep -c "JT-PATCH" -- third_party ":!*.md"   # verwacht: 9 regels in 2 bestanden (stand jt.3)
 flutter analyze
 flutter test
