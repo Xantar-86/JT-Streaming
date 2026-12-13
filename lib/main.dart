@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fladder/bootstrap/app_bootstrap.dart';
 import 'package:fladder/bootstrap/platform/platform_app_wrapper.dart';
 import 'package:fladder/jt/memory/jt_memory_budget.dart';
+import 'package:fladder/jt/memory/jt_memory_monitor.dart';
 import 'package:fladder/jt/web/jt_update_check.dart';
 import 'package:fladder/l10n/generated/app_localizations.dart';
 import 'package:fladder/localization_delegates.dart';
@@ -128,6 +129,7 @@ class _FladderApp extends ConsumerWidget {
           themeMode: themeMode,
           routerConfig: autoRouter.config(
             deepLinkBuilder: (deepLink) => deepLinkBuilder(deepLink.uri),
+            navigatorObservers: jtMemoryNavigatorObservers, // JT-HOOK: wp3.12-geheugen (leeg buiten klasse low)
           ),
         ),
       ),

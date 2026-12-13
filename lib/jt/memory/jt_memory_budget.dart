@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
+
+import 'package:fladder/jt/memory/jt_memory_monitor.dart';
 
 /// Geheugenklasse van het toestel (WP3.10). Toestellen met 2 GB RAM of minder
 /// (de TCL 55P7L meldt 1,8 GB, de Mi Box S 2 GB) of met
@@ -32,10 +36,13 @@ class JtMemoryBudget {
 
   const JtMemoryBudget({this.imageCacheBytes, this.imageCacheCount, this.skiaResourceCacheBytes});
 
+  /// WP3.12: 48 MiB / 200 / 48 MiB (jt.6.14) was op de TCL nog te ruim. De
+  /// beeldcache telt gedecodeerde pixels; op de GPU kost elk beeld daar met
+  /// afronding naar machten van 2 en mipmaps 1,7 tot 4 keer meer.
   static const JtMemoryBudget low = JtMemoryBudget(
-    imageCacheBytes: 48 << 20,
-    imageCacheCount: 200,
-    skiaResourceCacheBytes: 48 << 20,
+    imageCacheBytes: 20 << 20,
+    imageCacheCount: 100,
+    skiaResourceCacheBytes: 24 << 20,
   );
 
   /// Ongewijzigd: Flutter-standaard 100 MiB / 1000 beelden, Skia volgens de engine.
@@ -88,5 +95,9 @@ Future<JtMemoryClass?> jtApplyMemoryBudget() async {
   debugPrint('JT-geheugen: totalMem=$totalMem lowRam=$lowRam klasse=${memoryClass.name} '
       'imageCache=${imageCache.maximumSizeBytes >> 20} MiB/${imageCache.maximumSize} '
       'skia=${budget.skiaResourceCacheBytes == null ? 'engine' : '${budget.skiaResourceCacheBytes! >> 20} MiB'}');
+  if (memoryClass == JtMemoryClass.low) {
+    JtMemoryMonitor.start(budget); // WP3.12: logregel elke 10 s en bij elke routewissel
+    unawaited(JtMemoryMonitor.log('start'));
+  }
   return memoryClass;
 }

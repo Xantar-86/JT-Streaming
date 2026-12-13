@@ -4,6 +4,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 
+import 'package:fladder/jt/memory/jt_gpu_image.dart';
+import 'package:fladder/jt/memory/jt_memory_budget.dart';
 import 'package:fladder/models/items/chapters_model.dart';
 import 'package:fladder/theme.dart';
 import 'package:fladder/util/adaptive_layout/adaptive_layout.dart';
@@ -71,6 +73,7 @@ class ChapterRow extends ConsumerWidget {
               child: CachedNetworkImage(
                 imageUrl: chapter.imageUrl,
                 fit: BoxFit.cover,
+                memCacheHeight: jtChapterImageDecodeHeight(jtDeviceMemoryClass), // JT-HOOK: wp3.12-geheugen (null = upstream)
                 placeholder: (context, url) => const Icon(IconsaxPlusBold.image),
               ),
             ),

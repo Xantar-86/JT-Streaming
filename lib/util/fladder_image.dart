@@ -4,6 +4,8 @@ import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:transparent_image/transparent_image.dart';
 
+import 'package:fladder/jt/memory/jt_gpu_image.dart';
+import 'package:fladder/jt/memory/jt_memory_budget.dart';
 import 'package:fladder/models/items/images_models.dart';
 import 'package:fladder/providers/arguments_provider.dart';
 import 'package:fladder/providers/settings/client_settings_provider.dart';
@@ -44,6 +46,8 @@ class FladderImage extends ConsumerWidget {
     final imageProvider = cachedImage ? image?.imageProvider : image?.nonCachedImageProvider;
 
     final leanBackMode = ref.watch(argumentsStateProvider.select((value) => value.leanBackMode));
+    // JT-HOOK: wp3.12-geheugen (klasse low: pagina onder een andere pagina laat zijn beelden los)
+    final jtReleased = jtReleaseImagesOffstage(jtDeviceMemoryClass) && !TickerMode.of(context);
 
     if (newImage == null) {
       return placeHolder ?? Container();
@@ -62,20 +66,15 @@ class FladderImage extends ConsumerWidget {
               fit: blurFit ?? fit,
               height: 16,
             ),
-          if (!blurOnly && imageProvider != null)
+          if (!blurOnly && imageProvider != null && !jtReleased)
             FadeInImage(
               placeholder: MemoryImage(kTransparentImage),
               fit: fit,
               placeholderFit: fit,
               alignment: alignment ?? Alignment.center,
               imageErrorBuilder: imageErrorBuilder,
-              image: leanBackMode
-                  ? ResizeImage(
-                      imageProvider,
-                      policy: ResizeImagePolicy.fit,
-                      height: decodeHeight,
-                    )
-                  : imageProvider,
+              // JT-HOOK: wp3.12-geheugen (upstream: ResizeImage(fit, height: decodeHeight); low: maat onder een macht van 2)
+              image: leanBackMode ? jtLeanBackImageProvider(imageProvider, decodeHeight, jtDeviceMemoryClass) : imageProvider,
             )
         ],
       );

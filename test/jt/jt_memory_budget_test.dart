@@ -36,11 +36,11 @@ void main() {
   });
 
   group('JtMemoryBudget', () {
-    test('laag begrenst beeldcache en Skia op 48 MiB', () {
+    test('laag begrenst beeldcache op 20 MiB / 100 en Skia op 24 MiB (WP3.12)', () {
       final budget = JtMemoryBudget.forClass(JtMemoryClass.low);
-      expect(budget.imageCacheBytes, 48 * 1024 * 1024);
-      expect(budget.imageCacheCount, 200);
-      expect(budget.skiaResourceCacheBytes, 48 * 1024 * 1024);
+      expect(budget.imageCacheBytes, 20 * 1024 * 1024);
+      expect(budget.imageCacheCount, 100);
+      expect(budget.skiaResourceCacheBytes, 24 * 1024 * 1024);
     });
 
     test('normaal laat de Flutter-standaard staan', () {

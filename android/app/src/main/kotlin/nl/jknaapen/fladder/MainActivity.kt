@@ -14,6 +14,7 @@ import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.content.Intent
 import android.os.Build
+import android.os.Debug
 import android.os.PowerManager
 import android.net.Uri
 import android.util.Log
@@ -108,6 +109,19 @@ class MainActivity : AudioServiceFragmentActivity(), NativeVideoActivity {
                             "totalMem" to info.totalMem,
                             "lowRamDevice" to am.isLowRamDevice,
                             "memoryClass" to am.memoryClass,
+                        )
+                    )
+                } else if (call.method == "memorySnapshot") {
+                    // JT-HOOK: wp3.12-geheugen (logregel JT-geheugen; GPU-geheugen is op PowerVR niet leesbaar)
+                    val am = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+                    val info = ActivityManager.MemoryInfo()
+                    am.getMemoryInfo(info)
+                    result.success(
+                        mapOf(
+                            "nativeHeapAllocated" to Debug.getNativeHeapAllocatedSize(),
+                            "availMem" to info.availMem,
+                            "threshold" to info.threshold,
+                            "lowMemory" to info.lowMemory,
                         )
                     )
                 } else {

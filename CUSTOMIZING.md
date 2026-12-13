@@ -295,6 +295,17 @@ logische grootte x verhouding weer de schermgrootte is; anders maakte de zoom-pa
 gebruikt het thema `ZoomPageTransitionsBuilder(allowSnapshotting: false)`: dezelfde overgang, zonder
 momentopname van de pagina's. Web en Windows veranderen niet (geen scaler, geen klasse).
 
+**GPU-/beeldgeheugen in klasse low (WP3.12, jt.6.16).** `lib/jt/memory/jt_gpu_image.dart` en
+`lib/jt/memory/jt_memory_monitor.dart`. `// JT-HOOK: wp3.12-geheugen` in `lib/util/fladder_image.dart` (2),
+`lib/main.dart` (1), `lib/providers/related_provider.dart` (1), `lib/screens/shared/media/chapter_row.dart` (1),
+plus de methode `memorySnapshot` op het kanaal `be.jt.streaming/memory` in `MainActivity.kt`. Alleen in
+geheugenklasse `low`: FladderImage decodeert in leanBack op een maat net onder een macht van 2 (poster 256x383 i.p.v.
+347x520; de PowerVR-driver rondt texturen af naar machten van 2 en Flutter maakt altijd mipmaps), een pagina die
+onder een andere pagina ligt (`TickerMode` uit) laat haar FladderImage-beelden los, beeldcache 20 MiB / 100 en
+Skia 24 MiB, de beeldcache wordt 700 ms na elke routewissel geleegd, "Vergelijkbaar" vraagt 16 i.p.v. 50 items en
+hoofdstukbeelden worden op 256 px hoog gedecodeerd. Logcat: `JT-geheugen: [reden] MemAvailable=...` bij elke
+routewissel en elke 10 s. Klasse `normal`, web en Windows veranderen niet.
+
 ### Hooks in upstream-bestanden
 
 Elke plek waar een upstream-bestand naar `lib/jt/` verwijst, is gemarkeerd met `// JT-HOOK: <naam>`.
@@ -536,7 +547,7 @@ Per conflict:
 Daarna:
 
 ```powershell
-git grep -c "JT-HOOK" -- lib ":!lib/jt"   # verwacht: 84 regels in 40 bestanden (stand jt.6.15: + wp3.11-detail)
+git grep -c "JT-HOOK" -- lib ":!lib/jt"   # verwacht: 89 regels in 43 bestanden (stand jt.6.16: + wp3.12-geheugen)
 git grep -c "JT-PATCH" -- third_party ":!*.md"   # verwacht: 9 regels in 2 bestanden (stand jt.3)
 flutter analyze
 flutter test
