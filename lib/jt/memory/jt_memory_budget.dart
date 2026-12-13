@@ -49,6 +49,10 @@ class JtMemoryBudget {
 
 const MethodChannel _jtMemoryChannel = MethodChannel('be.jt.streaming/memory');
 
+/// Klasse die [jtApplyMemoryBudget] bij de start bepaalde; `null` buiten Android of
+/// als het kanaal faalde (WP3.11 gebruikt dit voor de paginaovergangen).
+JtMemoryClass? jtDeviceMemoryClass;
+
 /// Leest op Android het RAM van het toestel en begrenst daarna de beeldcache en de
 /// Skia-cache. Op web, Windows en andere platformen gebeurt er niets: daar blijft
 /// het gedrag van vóór WP3.10.
@@ -69,6 +73,7 @@ Future<JtMemoryClass?> jtApplyMemoryBudget() async {
   }
 
   final memoryClass = jtClassifyMemory(totalMemBytes: totalMem, lowRamDevice: lowRam);
+  jtDeviceMemoryClass = memoryClass;
   final budget = JtMemoryBudget.forClass(memoryClass);
   final imageCache = PaintingBinding.instance.imageCache;
   if (budget.imageCacheBytes != null) imageCache.maximumSizeBytes = budget.imageCacheBytes!;

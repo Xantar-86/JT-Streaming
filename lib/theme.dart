@@ -4,6 +4,7 @@ import 'package:chinese_font_library/chinese_font_library.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 
 import 'package:fladder/jt/jt_theme.dart';
+import 'package:fladder/jt/memory/jt_render_budget.dart';
 import 'package:fladder/theme/fonts.dart';
 
 ColorScheme? generateDynamicColourSchemes(ColorScheme? theme, DynamicSchemeVariant dynamicSchemeVariant) {
@@ -61,6 +62,7 @@ class FladderTheme {
     );
     final theme = ThemeData(
       useMaterial3: true,
+      pageTransitionsTheme: jtPageTransitionsTheme(), // JT-HOOK: wp3.11-detail (null = Flutter-standaard)
       colorScheme: scheme,
       sliderTheme: SliderThemeData(
         trackHeight: 8,

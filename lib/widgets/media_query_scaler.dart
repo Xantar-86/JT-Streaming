@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:fladder/jt/memory/jt_render_budget.dart';
+
 class MediaQueryScaler extends StatelessWidget {
   final Widget child;
   final bool enable;
@@ -23,7 +25,8 @@ class MediaQueryScaler extends StatelessWidget {
       padding: mediaQuery.padding * scale,
       viewInsets: mediaQuery.viewInsets * scale,
       viewPadding: mediaQuery.viewPadding * scale,
-      devicePixelRatio: mediaQuery.devicePixelRatio * scale,
+      // JT-HOOK: wp3.11-detail (upstream: devicePixelRatio * scale, zie lib/jt/memory/jt_render_budget.dart)
+      devicePixelRatio: jtScaledDevicePixelRatio(mediaQuery.devicePixelRatio, scale),
     );
 
     return FittedBox(
